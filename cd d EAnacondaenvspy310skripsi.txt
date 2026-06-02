@@ -1,0 +1,1 @@
+cd /d E:\Anaconda\envs\py310\skripsi

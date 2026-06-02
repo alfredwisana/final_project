@@ -44,7 +44,7 @@ def set_seed(seed=42):
 
 # --- 3. Sidebar: Upload & Konfigurasi ---
 st.sidebar.title("📁 Pengaturan Data")
-st.sidebar.write("File Excel harus memiliki minimal kolom: [Date, Barang, Penjualan]")
+st.sidebar.write("File Excel harus memiliki minimal kolom: [Date, Barang, Penjualan, Penjualan_dalam_berat]")
 
 uploaded_file = st.sidebar.file_uploader("Unggah File Excel Sales", type=["xlsx"])
 
@@ -65,6 +65,8 @@ if uploaded_file is not None:
         
         if analysis_mode == "Produk Tunggal":
             selected_product = st.sidebar.selectbox("Pilih Produk", barang_list)
+            numeric_cols = df_full.select_dtypes(include=np.number).columns.tolist()
+            target_col = st.sidebar.selectbox("Pilih Metrik Target:", numeric_cols, index=numeric_cols.index('Penjualan') if 'Penjualan' in numeric_cols else 0)
             df_p = df_full[df_full['Barang'] == selected_product].copy()
             title_name = selected_product
             
@@ -288,9 +290,6 @@ if uploaded_file is not None:
             rmse_test = np.sqrt(mean_squared_error(test[target_col], best_test_preds))
             safety_stock = 1.645 * rmse_test
 
-            
-            
-                      
             cols = st.columns(5)
             for i, (m, v) in enumerate(mapes.items()):
                 cols[i].metric(m, f"{v:.2%}")
